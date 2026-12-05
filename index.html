@@ -113,6 +113,13 @@ h2{font-size:22px;margin:0}
 .edimg{position:relative}.edimg b{position:absolute;right:6px;bottom:6px;background:rgba(0,0,0,.7);color:#fff;font-size:12px;padding:2px 8px;border-radius:8px}
 #bibModal{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9;display:flex;align-items:flex-start;justify-content:center;padding:5vh 12px}
 #bibModal[hidden]{display:none}
+#lic{position:fixed;inset:0;background:var(--bg);z-index:40;display:flex;align-items:center;justify-content:center;padding:20px}#lic[hidden]{display:none}
+.licbox{width:min(480px,100%);background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px}
+.licbox h1{margin-top:0;color:var(--acc)}
+#licForm{display:flex;gap:8px;margin:14px 0 6px}#licForm input{flex:1;font-size:18px;letter-spacing:1px;text-transform:uppercase;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.licbox a,#licAviso a,#ajuda a{white-space:nowrap}
+.licmsg{min-height:24px;font-weight:700;color:var(--acc)}
+.licinfo{font-size:13px;color:var(--mut);margin-top:10px}.licaviso{background:var(--acc2);border:1px solid var(--acc);border-radius:12px;padding:10px 12px;margin-bottom:14px;font-size:15px}
 #ajuda{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:30;display:flex;align-items:flex-start;justify-content:center;padding:4vh 12px}#ajuda[hidden]{display:none}
 .aj{padding-left:22px;margin:8px 0 16px}.aj li{margin-bottom:10px;line-height:1.45}
 #ajuda h3{font-size:17px;margin:12px 0 4px}
@@ -136,6 +143,7 @@ kbd{font:700 13px/1 inherit;border:1px solid var(--line);border-bottom-width:3px
     <a href="#controle"><b>Controlar</b><span>Avançar, voltar, refrão e tela preta.</span></a>
     <a href="#roteiro"><b>Montar o roteiro</b><span>Antes da missa: escolher os cantos e avisos em ordem.</span></a>
   </div>
+  <p class="licinfo" id="licInfo"></p>
   <ol class="passos">
     <li>Durante a semana, alguém monta o roteiro (pode ser de casa).</li>
     <li>Na igreja, o PC ligado na TV abre <b>Esta tela vai na TV</b>.</li>
@@ -151,6 +159,7 @@ kbd{font:700 13px/1 inherit;border:1px solid var(--line);border-bottom-width:3px
 
 <section id="v-controle" hidden><div class="wrap">
   <div class="top"><a href="#">‹ Início</a><a href="#roteiro" class="lk">Editar roteiro ›</a><button class="bAjuda">? Ajuda</button><span class="status"><i class="dot"></i><span class="stxt"></span></span></div>
+  <div id="licAviso" class="licaviso" hidden></div>
   <div id="celTop" class="abrir" hidden><b>Controle pelo celular</b><span id="celInfo"></span>
     <form id="celForm" hidden><input id="celInp" maxlength="8" placeholder="Código que aparece no PC" autocapitalize="characters" autocomplete="off"><button class="acc">Conectar</button></form></div>
   <div id="abrirBox" class="abrir" hidden><button id="bAbrirTV" class="acc">Abrir janela da TV</button><span id="abrirMsg">Abre a tela da letra direto na TV (cabo ligado em modo Estender). Depois aperte F11.</span>
@@ -203,6 +212,13 @@ kbd{font:700 13px/1 inherit;border:1px solid var(--line);border-bottom-width:3px
 </div></div>
 </section>
 
+<div id="lic" hidden><div class="licbox">
+  <h1>Telão da Missa</h1>
+  <p>Para usar neste computador, digite o <b>código de licença</b> da sua paróquia.</p>
+  <form id="licForm"><input id="licInp" placeholder="Código de licença" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="acc">Ativar</button></form>
+  <p id="licMsg" class="licmsg"></p>
+  <p class="dica">Não tem código? Fale com o <b>Sergio</b> pelo WhatsApp <a href="https://wa.me/5547991211229" target="_blank" rel="noopener"><b>(47) 99121-1229</b></a>.</p>
+</div></div>
 <div id="ajuda" hidden><div class="modal" role="dialog" aria-labelledby="ajT">
   <div class="top"><h2 id="ajT">Como colocar a letra na TV</h2><button id="ajFechar">Fechar</button></div>
   <ol class="aj">
@@ -226,7 +242,7 @@ kbd{font:700 13px/1 inherit;border:1px solid var(--line);border-bottom-width:3px
     <li><b>Não acho o controle:</b> aperte <kbd>Alt</kbd> + <kbd>Tab</kbd> até voltar para ele.</li>
     <li><b>A TV saiu da tela cheia:</b> não aperte <kbd>Esc</kbd> nem <kbd>F11</kbd> com a janela da TV selecionada. Para voltar, clique nela e aperte <kbd>Fn</kbd> + <kbd>F11</kbd> de novo.</li>
     <li><b>O celular mostra "Procurando a TV…":</b> confira se a janela da TV está aberta no PC e se o PC e o celular têm internet. Depois feche a página no celular e aponte para o QR de novo.</li>
-    <li><b>O celular não conecta de jeito nenhum:</b> o serviço de conexão (Supabase, plano grátis) é <b>pausado sozinho depois de uns 7 dias sem uso</b>. Avise quem instalou o app para reativar (no Supabase: <b>Restore project</b>). Enquanto isso, o PC e a TV funcionam normalmente.</li>
+    <li><b>O celular não conecta de jeito nenhum:</b> o serviço de conexão (Supabase, plano grátis) é <b>pausado sozinho depois de uns 7 dias sem uso</b>. Fale com o <b>Sergio</b> pelo WhatsApp <a href="https://wa.me/5547991211229" target="_blank" rel="noopener"><b>(47) 99121-1229</b></a> para reativar. Enquanto isso, o PC e a TV funcionam normalmente.</li>
     <li><b>Sumiram os slides:</b> o roteiro fica guardado no navegador de cada endereço. Abra sempre pelo mesmo link (ou o mesmo arquivo) e no mesmo navegador.</li>
     <li><b>Teclado e passador:</b> setas, espaço e Page Down avançam; Page Up volta; <kbd>B</kbd> deixa a tela preta; <kbd>R</kbd> vai ao refrão.</li>
   </ul>
@@ -351,6 +367,31 @@ function montarCelBox(){const b=$('#celBox');if(!b)return;if(!CEL_ON||MODO_CEL||
   const link=(CFG.site||'').replace(/\/?$/,'/')+'#cel-'+sala;$('#celCod').textContent=sala;$('#celLink').textContent=link;
   const q=$('#celQR');if(!q.dataset.ok){q.dataset.ok=1;script('https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js').then(()=>{q.innerHTML='';new window.QRCode(q,{text:link,width:150,height:150,correctLevel:window.QRCode.CorrectLevel.M})}).catch(()=>{q.textContent='(sem internet para gerar o QR)'})}}
 
+/* ---------- licença ---------- */
+const LIC_ON=CEL_ON&&NO_CLAUDE&&!MODO_CEL;
+let aparelho=LS.get('telao_aparelho');if(!aparelho){aparelho='pc'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);LS.set('telao_aparelho',aparelho)}
+const hojeISO=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const dataBR=iso=>{const m=String(iso||'').match(/^(\d{4})-(\d{2})-(\d{2})/);return m?(m[1]>'2600'?'sem prazo':m[3]+'/'+m[2]+'/'+m[1]):''};
+const licValida=l=>!!(l&&l.codigo&&l.validade&&String(l.validade).slice(0,10)>=hojeISO());
+async function licRPC(codigo){
+  if(CFG.supabaseUrl==='mock'){await new Promise(r=>setTimeout(r,100));return codigo==='TESTE'?{ok:true,paroquia:'Paróquia Teste',validade:'2650-12-31'}:{ok:false,motivo:'codigo'}}
+  if(!window.supabase)await script('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js');
+  const sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseKey,{auth:{persistSession:false}});
+  const {data,error}=await sb.rpc('telao_ativar',{p_codigo:codigo,p_aparelho:aparelho});if(error)throw error;return data}
+const MOT={codigo:'Código não encontrado. Confira as letras e os números.',bloqueado:'Esta licença foi bloqueada.',vencido:'Esta licença venceu',limite:'Esta licença já está em uso no número máximo de computadores.'};
+function licMostrar(l){const i=$('#licInfo');if(i)i.textContent=l?'Licença: '+l.paroquia+' · válida até '+dataBR(l.validade):'';
+  const a=$('#licAviso');if(!a)return;let dias=99999;if(l&&l.validade){dias=Math.round((new Date(String(l.validade).slice(0,10)+'T12:00')-new Date(hojeISO()+'T12:00'))/864e5)}
+  if(l&&dias<=7&&dias>=0){a.hidden=false;a.innerHTML='Sua licença vence '+(dias===0?'hoje':'em '+dias+(dias>1?' dias':' dia'))+' ('+esc(dataBR(l.validade))+'). Para renovar, fale com o Sergio: <a href="https://wa.me/5547991211229" target="_blank" rel="noopener"><b>(47) 99121-1229</b></a>.'}else a.hidden=true}
+function licBloquear(msg){$('#lic').hidden=false;$('#licMsg').textContent=msg||'';setTimeout(()=>{try{$('#licInp').focus()}catch(e){}},50)}
+async function licIniciar(){if(!LIC_ON)return;const c=LS.get('telao_lic');
+  if(licValida(c)){licMostrar(c);try{const d=await licRPC(c.codigo);if(d&&d.ok){const n={codigo:c.codigo,paroquia:String(d.paroquia||''),validade:String(d.validade||''),verificado:Date.now()};LS.set('telao_lic',n);licMostrar(n)}
+      else if(d&&d.motivo&&d.motivo!=='limite'){LS.set('telao_lic',null);licBloquear((MOT[d.motivo]||'Licença inválida.')+(d.motivo==='vencido'&&d.validade?' em '+dataBR(d.validade)+'.':''))}}catch(e){/* sem internet: segue com a licença guardada */}return}
+  licBloquear(c&&c.validade?'Sua licença venceu em '+dataBR(c.validade)+'.':'')}
+$('#licForm').onsubmit=async e=>{e.preventDefault();const cod=$('#licInp').value.trim().toUpperCase();if(cod.length<3)return;const m=$('#licMsg'),b=$('#licForm button');m.textContent='Verificando…';b.disabled=true;
+  try{const d=await licRPC(cod);if(d&&d.ok){const n={codigo:cod,paroquia:String(d.paroquia||''),validade:String(d.validade||''),verificado:Date.now()};LS.set('telao_lic',n);licMostrar(n);$('#lic').hidden=true;try{bc&&bc.postMessage({k:'lic'})}catch(_){}}
+    else m.textContent=(MOT[d&&d.motivo]||'Licença inválida.')+(d&&d.motivo==='vencido'&&d.validade?' em '+dataBR(d.validade)+'.':'')}
+  catch(err){m.textContent='Não consegui verificar. A primeira ativação precisa de internet: confira a conexão e tente de novo.'}finally{b.disabled=false}};
+
 /* ---------- telas ---------- */
 const vista=()=>{if(MODO_CEL)return'controle';const h=location.hash.slice(1);return['tv','controle','roteiro'].includes(h)?h:'inicio'};
 function mostrar(){const v=vista();document.querySelectorAll('body>section').forEach(s=>s.hidden=s.id!=='v-'+v);document.title=v==='tv'?'TV · Telão da Missa':'Telão da Missa';montar();if(v==='roteiro')renderEd();render();if(v==='tv')acordarTV()}
@@ -412,6 +453,7 @@ if(MODO_CEL){document.body.classList.add('cel');const t=$('#celTop');t.hidden=fa
   const tr=document.createElement('button');tr.type='button';tr.textContent='Trocar código';tr.onclick=()=>{$('#celForm').hidden=false;$('#celInp').focus()};if(sala)t.insertBefore(tr,$('#celForm'));else $('#celForm').hidden=false;
   $('#celForm').onsubmit=e=>{e.preventDefault();const c=$('#celInp').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length<4)return;LS.set('telao_sala_cel',c);location.hash='cel-'+c;location.reload()};
   if(sala)iniciarCel()}
+licIniciar();
 if(HOST)iniciarHost();
 window.addEventListener('hashchange',()=>{if(MODO_CEL!==/^#?cel/i.test(location.hash))location.reload()});
 $('#bAbrirTV').onclick=async()=>{const url=location.href.split('#')[0]+'#tv',m=$('#abrirMsg');let feat='popup,width=1024,height=600',naTV=false;
@@ -448,7 +490,7 @@ $('#bibLista').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;con
 let tLimpar=0;$('#rLimpar').onclick=e=>{const b=e.currentTarget;if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Toque de novo para confirmar';clearTimeout(tLimpar);tLimpar=setTimeout(()=>{delete b.dataset.ok;b.textContent='Começar roteiro novo'},4000);return}
   delete b.dataset.ok;b.textContent='Começar roteiro novo';roteiro={nome:'',itens:[]};est={idx:0,preto:false,volta:null,t:est.t};renderEd();marcar();setEst({idx:0,preto:false,volta:null})};
 window.addEventListener('storage',e=>{if(MODO_CEL)return;try{if(e.key==='telao_est'&&e.newValue)receber(JSON.parse(e.newValue));else if(e.key==='telao_rot'&&e.newValue&&!dirty){roteiro=san(JSON.parse(e.newValue));montar();render();if(vista()==='roteiro')renderEd()}}catch(_){}});
-if(bc)bc.onmessage=e=>{const m=e.data||{};if(m.k==='est')receber(m.v);else if(m.k==='rot'&&!dirty){roteiro=san(m.v);montar();render();if(vista()==='roteiro')renderEd()}else if(m.k==='cel'){ultCel=m.t;renderStatus()}else if(m.k==='img'&&typeof m.d==='string'&&m.d.startsWith('data:image/')){imgs[m.id]=m.d;render()}};
+if(bc)bc.onmessage=e=>{const m=e.data||{};if(m.k==='est')receber(m.v);else if(m.k==='rot'&&!dirty){roteiro=san(m.v);montar();render();if(vista()==='roteiro')renderEd()}else if(m.k==='cel'){ultCel=m.t;renderStatus()}else if(m.k==='lic'){const l=LS.get('telao_lic');if(licValida(l)){licMostrar(l);$('#lic').hidden=true}}else if(m.k==='img'&&typeof m.d==='string'&&m.d.startsWith('data:image/')){imgs[m.id]=m.d;render()}};
 
 /* ---------- início: dados locais, depois nuvem ---------- */
 const lr=MODO_CEL?null:LS.get('telao_rot');if(lr)roteiro=san(lr);const lb=LS.get('telao_bib');if(lb&&Array.isArray(lb.lista))bib={lista:lb.lista};const le=MODO_CEL?null:LS.get('telao_est');if(le)receber(le);
