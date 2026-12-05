@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Telão da Missa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calmo e direto, para um voluntário que nunca usou o sistema
+   IDEA: o controle remoto de um projetor de igreja: dois botões enormes e mais nada à vista
+   PICTURE: a prévia "Na TV agora" em 16:9, preta como a própria TV, no topo
+   COLOUR and TYPE: pedra clara / noite, vinho litúrgico de destaque; Atkinson Hyperlegible (feita para leitura fácil)
+   LAYOUT: uma coluna; prévia, botões, momentos da missa, partes do canto */
+:root{color-scheme:light dark;--bg:light-dark(#f3f0ea,#131211);--card:light-dark(#fff,#1f1d1b);--ink:light-dark(#1b1917,#f1ede6);--mut:light-dark(#6b645c,#a59d93);--line:light-dark(#dcd5ca,#36322e);--acc:#9b1c31;--acc2:light-dark(#f7e4e7,#3b1820)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Atkinson Hyperlegible',system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button,.btn{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:12px;min-height:44px;padding:8px 14px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+a{color:inherit}
+.wrap{max-width:920px;margin:0 auto;padding:14px max(4vw,14px) 48px}
+.top{display:flex;align-items:center;gap:10px;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap}
+.top a{text-decoration:none;color:var(--mut);padding:10px 0}
+h1{font-size:clamp(28px,5vw,44px);line-height:1.05;margin:8px 0 6px;text-wrap:balance}
+h2{font-size:22px;margin:0}
+.status{font-size:13px;color:var(--mut);display:inline-flex;align-items:center;gap:7px}
+.dot{width:9px;height:9px;border-radius:50%;background:#b3aa9f;flex:none}.dot.on{background:#2f8f4e}.dot.mal{background:#c9821b}
+.lbl{font-size:13px;color:var(--mut);font-weight:700;margin:18px 0 8px}
+.dica{font-size:14px;color:var(--mut)}
+/* início */
+.ini{display:grid;gap:12px;margin-top:22px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.ini a{display:block;text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.ini a b{display:block;font-size:20px;margin-bottom:4px}.ini a span{color:var(--mut);font-size:15px}
+.ini a.tvc{background:#000;color:#fff;border-color:#000}.ini a.tvc span{color:#c9c2b8}
+.passos{margin-top:28px;padding-left:20px;color:var(--mut)}.passos li{margin-bottom:6px}
+/* prévias */
+.tela{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px;align-items:end}
+.mini{position:relative;aspect-ratio:16/9;background:#000;color:#fff;border-radius:12px;display:flex;align-items:center;justify-content:center;padding:5% 6%;overflow:hidden;box-shadow:0 0 0 3px var(--acc)}
+.mini.prox{box-shadow:none;opacity:.8}
+.mini img{width:100%;height:100%;object-fit:contain}.mini:has(img){padding:0}
+.mini .vazio{color:#8a837a;font-size:14px}
+.tvtxt{display:block;width:100%;white-space:pre-line;text-align:center;font-weight:700;line-height:1.22}
+.onde{margin:12px 0 0;font-size:15px;color:var(--mut);min-height:24px}.onde b{color:var(--ink)}
+.nav2{display:grid;grid-template-columns:1fr 1.6fr;gap:10px;margin-top:12px}
+.grande{min-height:88px;font-size:22px;font-weight:700;border-radius:16px}
+.acc{background:var(--acc);border-color:var(--acc);color:#fff}
+.nav3{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.nav3 button{min-height:56px;font-weight:700}
+#bPreto.on{background:#000;color:#fff;border-color:#000;box-shadow:0 0 0 3px var(--acc)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x proximity}
+.chips button{flex:none;flex-direction:column;align-items:flex-start;gap:0;text-align:left;max-width:220px;scroll-snap-align:start}
+.chips button small{color:var(--mut);font-size:12px}.chips button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:190px}
+.chips button.atual{background:var(--acc2);border-color:var(--acc)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:8px}
+.tiles button{justify-content:flex-start;align-items:flex-start;text-align:left;min-height:64px;font-size:14px;white-space:pre-line;line-height:1.3;overflow:hidden;max-height:92px}
+.tiles button.atual{background:var(--acc2);border-color:var(--acc)}
+.tiles button i{font-style:normal;font-weight:700;color:var(--acc);margin-right:4px}
+.num-tela{background:var(--acc);color:#fff;border-radius:999px;padding:1px 10px;margin-left:6px;font-size:13px}
+#cNumP{font-weight:400}
+.depois{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.depois .mini{box-shadow:none;opacity:.7;border-radius:8px}
+.depois .cap{font-size:12px;color:var(--mut);margin-top:3px}
+#cLista{position:relative;max-height:62vh;overflow:auto;border:1px solid var(--line);border-radius:14px;padding:4px 10px 12px;background:var(--card)}
+.grp{margin-top:10px}
+.grp>button{width:100%;justify-content:flex-start;border:0;background:none;padding:6px 2px;min-height:36px;font-weight:700;gap:8px}
+.grp>button small{color:var(--acc);font-weight:700}
+.sl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:8px}
+.sl button{position:relative;flex-direction:column;align-items:stretch;justify-content:flex-start;text-align:left;min-height:84px;max-height:200px;overflow:hidden;font-size:16px;line-height:1.3;white-space:pre-line;padding:22px 8px 6px;background:var(--bg)}
+.sl button .n{position:absolute;top:3px;left:6px;font-size:11px;font-weight:700;color:var(--mut)}
+.sl button .r{position:absolute;top:3px;right:6px;font-size:11px;font-weight:700;color:var(--acc)}
+.sl button img{width:100%;max-height:170px;object-fit:contain;margin:0 auto;border-radius:4px}
+.sl button.atual{background:var(--acc);color:#fff;border-color:var(--acc)}.sl button.atual .n,.sl button.atual .r{color:#fff}
+.sl button.atual::after{content:"NA TV";position:absolute;bottom:4px;right:6px;font-size:10px;font-weight:700;background:#fff;color:var(--acc);padding:0 5px;border-radius:4px}
+.sl button.px{border:2px dashed var(--acc)}
+@media(min-width:1000px){#v-controle .wrap{max-width:1440px}.ctrl{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:start}.ctrl>.lado{position:sticky;top:10px}#cLista{max-height:calc(100vh - 110px)}}
+.aviso{background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:18px;margin-top:14px}
+/* TV */
+#v-tv{position:fixed;inset:0;background:#000;color:#fff;z-index:5}
+#tvbox{position:absolute;inset:5vh 5vw;display:flex;align-items:center;justify-content:center}
+#tvimg{width:100%;height:100%;object-fit:contain;display:none}
+#tvbox.cheia{inset:0}
+#tvdica{position:fixed;left:0;right:0;bottom:0;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 16px;background:rgba(30,28,26,.92);font-size:14px;color:#ddd}
+#tvdica button{background:#fff;color:#000;border:0}#tvdica a{color:#ddd}
+#v-tv.idle{cursor:none}#v-tv.idle #tvdica{display:none}
+/* roteiro */
+.campo{display:block;font-weight:700;font-size:14px;margin:14px 0}
+.campo input,.ed input,.ed select,.ed textarea,#bibBusca{display:block;width:100%;margin-top:6px;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.ed{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.edtop{display:grid;grid-template-columns:auto minmax(0,170px) minmax(0,1fr) auto;gap:8px;align-items:center}
+.edtop input,.edtop select{margin:0}
+.num{font-weight:700;color:var(--acc);width:24px;text-align:center}
+.acts{display:flex;gap:4px}.acts button{min-width:44px;padding:6px}
+.ed textarea{min-height:150px;resize:vertical;line-height:1.4}
+.conta{font-size:13px;color:var(--mut);margin-top:4px}
+.edimg{margin-top:10px;background:#000;border-radius:10px;aspect-ratio:16/9;max-width:320px;display:flex;align-items:center;justify-content:center;color:#888;font-size:13px}
+.edimg img{max-width:100%;max-height:100%;object-fit:contain}
+.add{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.add .btn,.add button{font-weight:700}
+.salvo{font-size:14px;color:var(--mut);min-height:22px}
+.perigo{margin-top:26px;color:var(--acc)}
+.celbox{display:flex;gap:14px;align-items:center;flex-basis:100%;border-top:1px solid var(--line);padding-top:10px;color:var(--ink)}.celbox[hidden]{display:none}
+#celQR{background:#fff;padding:6px;border-radius:8px;flex:none;min-width:162px;min-height:162px;color:#000;font-size:12px}
+.cod{font-size:22px;letter-spacing:3px;color:var(--acc)}#celLink{color:var(--mut);overflow-wrap:anywhere}
+#celForm{display:flex;gap:8px;flex-basis:100%}#celForm[hidden]{display:none}#celForm input{flex:1;font-size:20px;letter-spacing:2px;text-transform:uppercase;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.cel .top a{display:none}
+.abrir{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:14px;font-size:14px;color:var(--mut)}.abrir[hidden]{display:none}.abrir button{font-weight:700}
+.top a.lk{color:var(--acc);font-weight:700}
+#solte{position:fixed;inset:12px;border:4px dashed var(--acc);border-radius:20px;background:color-mix(in srgb,var(--bg) 88%,transparent);display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;color:var(--acc);z-index:20;pointer-events:none}
+#solte[hidden]{display:none}
+.tiles button img{max-width:100%;max-height:70px;object-fit:contain;margin:auto;border-radius:4px}
+.edimg{position:relative}.edimg b{position:absolute;right:6px;bottom:6px;background:rgba(0,0,0,.7);color:#fff;font-size:12px;padding:2px 8px;border-radius:8px}
+#bibModal{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9;display:flex;align-items:flex-start;justify-content:center;padding:5vh 12px}
+#bibModal[hidden]{display:none}
+#ajuda{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:30;display:flex;align-items:flex-start;justify-content:center;padding:4vh 12px}#ajuda[hidden]{display:none}
+.aj{padding-left:22px;margin:8px 0 16px}.aj li{margin-bottom:10px;line-height:1.45}
+#ajuda h3{font-size:17px;margin:12px 0 4px}
+kbd{font:700 13px/1 inherit;border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:2px 6px;background:var(--card);white-space:nowrap}
+.bAjuda{min-height:40px;padding:6px 12px;font-weight:700}
+.modal{background:var(--bg);border-radius:16px;padding:16px;width:min(640px,100%);max-height:88vh;overflow:auto}
+#bibLista button{display:flex;flex-direction:column;align-items:flex-start;width:100%;text-align:left;margin-top:8px}
+#bibLista small{color:var(--mut)}
+@media(max-width:600px){.edtop{grid-template-columns:auto minmax(0,1fr) auto}.edtop input{grid-column:1/-1;grid-row:2}.grande{min-height:76px;font-size:19px}.tela{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}}
+@media(prefers-reduced-motion:no-preference){.mini,button{transition:background .15s,box-shadow .15s}}
+</style>
+</head>
+<body>
+
+<section id="v-inicio" hidden><div class="wrap">
+  <div class="top"><button class="bAjuda">? Ajuda</button><span class="status"><i class="dot"></i><span class="stxt"></span></span></div>
+  <h1>Telão da Missa</h1>
+  <p class="dica">Abra esta página em cada aparelho e escolha o papel dele.</p>
+  <div class="ini">
+    <a href="#tv" class="tvc"><b>Esta tela vai na TV</b><span>Mostra só a letra, em letra grande e fundo preto.</span></a>
+    <a href="#controle"><b>Controlar</b><span>Avançar, voltar, refrão e tela preta.</span></a>
+    <a href="#roteiro"><b>Montar o roteiro</b><span>Antes da missa: escolher os cantos e avisos em ordem.</span></a>
+  </div>
+  <ol class="passos">
+    <li>Durante a semana, alguém monta o roteiro (pode ser de casa).</li>
+    <li>Na igreja, o PC ligado na TV abre <b>Esta tela vai na TV</b>.</li>
+    <li>Quem for controlar abre <b>Controlar</b> no celular ou no próprio PC.</li>
+  </ol>
+</div></section>
+
+<section id="v-tv" hidden>
+  <div id="tvbox"><div id="tvtxt" class="tvtxt"></div><img id="tvimg" alt=""></div>
+  <div id="tvdica"><span class="status"><i class="dot"></i><span class="stxt"></span></span>
+    <span id="tvMsg"><b>Aperte F11</b> com esta janela na TV para a tela cheia. Use sempre o F11: ele não sai quando você clica no PC.</span></div>
+</section>
+
+<section id="v-controle" hidden><div class="wrap">
+  <div class="top"><a href="#">‹ Início</a><a href="#roteiro" class="lk">Editar roteiro ›</a><button class="bAjuda">? Ajuda</button><span class="status"><i class="dot"></i><span class="stxt"></span></span></div>
+  <div id="celTop" class="abrir" hidden><b>Controle pelo celular</b><span id="celInfo"></span>
+    <form id="celForm" hidden><input id="celInp" maxlength="8" placeholder="Código que aparece no PC" autocapitalize="characters" autocomplete="off"><button class="acc">Conectar</button></form></div>
+  <div id="abrirBox" class="abrir" hidden><button id="bAbrirTV" class="acc">Abrir janela da TV</button><span id="abrirMsg">Abre a tela da letra direto na TV (cabo ligado em modo Estender). Depois aperte F11.</span>
+    <div id="celBox" class="celbox" hidden><div id="celQR"></div><div><b>Controlar pelo celular</b><br>Aponte a câmera do celular para o código ao lado, ou abra o link e use o código <b id="celCod" class="cod"></b><br><small id="celLink"></small><br><small>A janela da TV precisa estar aberta neste PC.</small></div></div></div>
+  <div class="ctrl">
+  <div class="lado">
+    <div class="tela">
+      <div><div class="lbl">Na TV agora <span class="num-tela" id="cNum"></span></div><div class="mini" id="cNa"></div></div>
+      <div><div class="lbl">Próximo <span id="cNumP"></span></div><div class="mini prox" id="cProx"></div></div>
+    </div>
+    <div class="lbl">Depois</div>
+    <div class="depois" id="cDepois"></div>
+    <p class="onde" id="cOnde"></p>
+    <div class="nav2"><button id="bVoltar" class="grande">◀ Voltar</button><button id="bAvancar" class="grande acc">Avançar ▶</button></div>
+    <div class="nav3"><button id="bRefrao">↺ Refrão</button><button id="bPreto">■ Tela preta</button></div>
+    <div id="cVazio" class="aviso" hidden>O roteiro está vazio. <a href="#roteiro">Monte o roteiro</a> e volte aqui.</div>
+    <div class="lbl">Momentos da missa</div>
+    <div class="chips" id="cMom"></div>
+    <p class="dica">Teclado ou passador de slides: setas, espaço ou Page Down avançam; setas para trás ou Page Up voltam. B = tela preta, R = refrão.</p>
+  </div>
+  <div>
+    <div class="lbl">Roteiro completo <span class="dica">· toque numa tela para mostrar na TV</span></div>
+    <div id="cLista"></div>
+  </div>
+  </div>
+</div></section>
+
+<section id="v-roteiro" hidden><div class="wrap">
+  <div class="top"><a href="#">‹ Início</a><a href="#controle" class="lk">Ir para o controle ›</a><button class="bAjuda">? Ajuda</button><span class="status"><i class="dot"></i><span class="stxt"></span></span></div>
+  <h1>Montar o roteiro</h1>
+  <label class="campo">Nome da celebração<input id="rNome" placeholder="Ex.: Missa do 2º Domingo do Advento"></label>
+  <div id="solte" hidden>Solte os arquivos aqui</div>
+  <p class="dica">Separe as estrofes com uma <b>linha em branco</b>: cada estrofe vira uma tela. Comece o refrão com <b>R:</b> para o botão Refrão funcionar. Tudo é salvo sozinho.</p>
+  <div id="rLista"></div>
+  <div class="add">
+    <button id="aTexto">+ Canto ou texto</button>
+    <label class="btn">+ Arquivos (foto, PDF, texto)<input type="file" multiple accept="image/*,.jpg,.jpeg,.png,.webp,.gif,.bmp,.pdf,application/pdf,.txt,text/plain,.heic,.ppt,.pptx" id="aImg" hidden></label>
+    <button id="aBib">+ Da biblioteca</button>
+  </div>
+  <p class="salvo" id="rMsg"></p>
+  <p class="dica">Também dá para <b>arrastar arquivos</b> para esta página. Fotos: JPG, PNG, WEBP, GIF. PDF: cada página vira uma tela; para usar slides do PowerPoint, salve-os como PDF. Texto: arquivos .txt.</p>
+  <p class="salvo" id="rSalvo"></p>
+  <button id="rLimpar" class="perigo">Começar roteiro novo</button>
+  <p class="dica">O roteiro novo apaga só a lista desta missa. Os cantos continuam guardados na biblioteca.</p>
+</div>
+<div id="bibModal" hidden><div class="modal">
+  <div class="top"><h2>Biblioteca de cantos</h2><button id="bibFechar">Fechar</button></div>
+  <input id="bibBusca" placeholder="Buscar pelo título ou por um trecho da letra">
+  <div id="bibLista"></div>
+</div></div>
+</section>
+
+<div id="ajuda" hidden><div class="modal" role="dialog" aria-labelledby="ajT">
+  <div class="top"><h2 id="ajT">Como colocar a letra na TV</h2><button id="ajFechar">Fechar</button></div>
+  <ol class="aj">
+    <li><b>Ligue a TV no notebook</b> (cabo ou sem fio) e aperte <kbd>Windows</kbd> + <kbd>P</kbd> › <b>Estender</b>. A TV deve mostrar só o papel de parede, sem janelas.</li>
+    <li>Neste app, clique em <b>Controlar</b>.</li>
+    <li>Clique em <b>Abrir janela da TV</b>. Se o navegador perguntar sobre janelas ou pop-ups, clique em <b>Permitir</b>.</li>
+    <li>A janela preta da letra deve aparecer <b>na TV</b>. Se aparecer no notebook, aperte <kbd>Windows</kbd> + <kbd>Shift</kbd> + <kbd>→</kbd>.</li>
+    <li>Com ela na TV, aperte <kbd>F11</kbd>. No notebook: <kbd>Fn</kbd> + <kbd>F11</kbd>.</li>
+    <li>Clique no controle, no notebook, e aperte <b>Avançar</b>: a letra muda na TV e o controle fica só no notebook.</li>
+  </ol>
+  <h3>Se algo der errado</h3>
+  <ul class="aj">
+    <li><b>A TV mostra o mesmo que o notebook:</b> ela está em Duplicar. Aperte <kbd>Windows</kbd> + <kbd>P</kbd> › <b>Estender</b>.</li>
+    <li><b>Não acho o controle:</b> aperte <kbd>Alt</kbd> + <kbd>Tab</kbd> até voltar para ele.</li>
+    <li><b>A TV saiu da tela cheia:</b> não aperte <kbd>Esc</kbd> nem <kbd>F11</kbd> com a janela da TV selecionada. Para voltar, clique nela e aperte <kbd>Fn</kbd> + <kbd>F11</kbd> de novo.</li>
+    <li><b>Teclado e passador:</b> setas, espaço e Page Down avançam; Page Up volta; <kbd>B</kbd> deixa a tela preta; <kbd>R</kbd> vai ao refrão.</li>
+  </ul>
+</div></div>
+
+<script>
+{
+/* ===== CONTROLE PELO CELULAR: preencha com os dados do seu Supabase e do site ===== */
+const CFG={supabaseUrl:'https://atmxobuchrqvzhnxrbez.supabase.co',supabaseKey:'sb_publishable_-qY8as5MhbUi2TIZ0P6o2w_oUgq1dvz',site:'https://sergiopcampos.github.io/telao-missa/'};
+const MOM=['Avisos','Entrada','Ato penitencial','Glória','Salmo','Aclamação','Ofertório','Santo','Cordeiro','Comunhão','Ação de graças','Final','Outro'];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const novoId=()=>'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+let roteiro={nome:'',itens:[]},bib={lista:[]},est={idx:0,preto:false,volta:null,t:0},slides=[];
+const imgs={},pend=new Set();
+let db=null,room=null,dbOk=null,telas=0,dirty=false,tSalvar=0,removido=null;
+let bc=null;try{bc=new BroadcastChannel('telao_missa')}catch(e){}
+/* guarda imagens no próprio computador (IndexedDB), para funcionar sem conta e sem internet */
+const IDB=(()=>{let p=null;const abrir=()=>p||(p=new Promise((ok,err)=>{try{const q=indexedDB.open('telao_missa',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>ok(q.result);q.onerror=()=>err(q.error)}catch(e){err(e)}}));
+  return{async get(k){try{const d=await abrir();return await new Promise((ok,err)=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>ok(q.result);q.onerror=()=>err(q.error)})}catch(e){return undefined}},
+  async set(k,v){try{const d=await abrir();await new Promise((ok,err)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=ok;t.onerror=()=>err(t.error)})}catch(e){}}}})();
+const NO_CLAUDE=!(window.claude&&window.claude.use);
+const H0=location.hash.slice(1),MODO_CEL=/^cel/i.test(H0),CEL_ON=!!(CFG.supabaseUrl&&CFG.supabaseKey);
+const HOST=!MODO_CEL&&H0==='tv'&&CEL_ON;
+const gerarSala=()=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='';for(let i=0;i<6;i++)c+=a[Math.floor(Math.random()*a.length)];return c};
+let sala=MODO_CEL?String((H0.match(/^cel-([A-Za-z0-9]{4,8})$/)||[])[1]||LS.get('telao_sala_cel')||'').toUpperCase():(LS.get('telao_sala')||'');
+if(!MODO_CEL&&!sala){sala=gerarSala();LS.set('telao_sala',sala)}
+if(MODO_CEL){bc=null;if(sala)LS.set('telao_sala_cel',sala)}
+let rt=null,rtOk=false,ultEst=0,ultCel=0;const thumbs={};
+
+function san(d){const it=Array.isArray(d&&d.itens)?d.itens:[];return{nome:String((d&&d.nome)||'').slice(0,200),itens:it.filter(x=>x&&typeof x==='object').slice(0,200).map((x,i)=>({id:String(x.id||('x'+i)).slice(0,40),tipo:x.tipo==='img'?'img':'texto',m:String(x.m||'Outro').slice(0,40),titulo:String(x.titulo||'').slice(0,200),texto:String(x.texto||'').slice(0,20000),imgs:(Array.isArray(x.imgs)?x.imgs:(x.img?[x.img]:[])).slice(0,150).map(v=>String(v).slice(0,60))}))}}
+function blocos(t){return String(t||'').split(/\n\s*\n/).map(s=>s.trim()).filter(Boolean)}
+function montar(){slides=[];roteiro.itens.forEach((it,i)=>{if(it.tipo==='img'){it.imgs.forEach((id,n)=>slides.push({item:i,n,img:id}));return}
+  blocos(it.texto).forEach((b,n)=>{const m=b.match(/^(refr[aã]o|r)\s*[:.\-]\s*/i);slides.push({item:i,n,refrao:!!m,texto:m?b.slice(m[0].length):b})})});
+  if(HOST&&rtOk){const j=JSON.stringify(roteiro);if(j!==ultRot){ultRot=j;pubRot();pubThumbs()}}}
+let ultRot='';
+
+/* ---------- fila de gravação: uma por documento ---------- */
+const filas={};
+function fila(k,fn){if(!db)return;const f=filas[k]||(filas[k]={busy:false,next:null});f.next=fn;if(!f.busy)rodar(f)}
+async function rodar(f){f.busy=true;while(f.next){const fn=f.next;f.next=null;try{await fn()}catch(e){if(e&&e.code==='unavailable'){await new Promise(r=>setTimeout(r,500+Math.random()*700));try{await fn()}catch(_){}}else if(e&&e.code==='quota_exceeded'){$('#rSalvo').textContent='Espaço cheio: remova imagens antigas do roteiro.'}}}f.busy=false}
+
+/* ---------- navegação ---------- */
+const lim=i=>Math.max(0,Math.min(slides.length-1,i));
+function setEst(n){n.t=Math.max(Date.now(),est.t+1);est=n;LS.set('telao_est',est);render();pubEst();
+  try{bc&&bc.postMessage({k:'est',v:est})}catch(e){}
+  if(room)room.emit('nav',est).catch(()=>{});
+  fila('est',()=>db.doc('live/estado').set({...est}))}
+function receber(s){if(!s||typeof s.idx!=='number'||!(s.t>est.t))return;est={idx:Math.max(0,s.idx|0),preto:!!s.preto,volta:typeof s.volta==='number'?s.volta:null,t:s.t};if(!MODO_CEL)LS.set('telao_est',est);render();pubEst()}
+function ir(i){if(MODO_CEL)return cmd('ir',i);if(slides.length)setEst({idx:lim(i),preto:false,volta:null})}
+function avancar(){if(MODO_CEL)return cmd('av');const s=slides[est.idx],v=slides[est.volta];if(s&&s.refrao&&v&&v.item===s.item)return setEst({idx:est.volta,preto:false,volta:null});ir(est.idx+1)}
+function voltar(){if(MODO_CEL)return cmd('vo');ir(est.idx-1)}
+function preto(){if(MODO_CEL)return cmd('pr');setEst({...est,preto:!est.preto})}
+function refrao(){if(MODO_CEL)return cmd('rf');const s=slides[est.idx];if(!s)return;const r=slides.findIndex(x=>x.item===s.item&&x.refrao);if(r<0||r===est.idx)return;
+  setEst({idx:r,preto:false,volta:s.refrao?est.volta:est.idx+1})}
+
+/* ---------- imagens ---------- */
+async function pegarImg(id){if(imgs[id]||pend.has(id))return;pend.add(id);
+  try{let d=await IDB.get('img:'+id);if(!d&&db){const x=await db.doc('imgs/'+id).get();d=x.exists&&x.data().d;if(typeof d==='string')IDB.set('img:'+id,d)}
+    if(typeof d==='string'&&d.startsWith('data:image/')){imgs[id]=d;render();if(vista()==='roteiro')renderEd()}}catch(e){}finally{pend.delete(id)}}
+function jpeg(c){let q=.85,d=c.toDataURL('image/jpeg',q);while(d.length>230000&&q>.3){q-=.08;d=c.toDataURL('image/jpeg',q)}
+  if(d.length>240000){const s=document.createElement('canvas');s.width=Math.round(c.width*.7);s.height=Math.round(c.height*.7);s.getContext('2d').drawImage(c,0,0,s.width,s.height);return jpeg(s)}return d}
+function comprimir(file){return new Promise((ok,err)=>{const u=URL.createObjectURL(file),im=new Image();im.onerror=()=>{URL.revokeObjectURL(u);err(new Error('img'))};im.onload=()=>{URL.revokeObjectURL(u);const k=Math.min(1,1920/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));const g=c.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);ok(jpeg(c))};im.src=u})}
+/* guarda uma imagem na nuvem, uma de cada vez, e devolve o id */
+async function guardarImg(d){const id=novoId();imgs[id]=d;await IDB.set('img:'+id,d);try{bc&&bc.postMessage({k:'img',id,d})}catch(_){}
+  if(db){for(let k=0;k<4;k++){try{await db.doc('imgs/'+id).set({d});break}catch(e){if(e&&e.code==='quota_exceeded')throw e;if(e&&(e.code==='unavailable'||e.code==='resource_exhausted')){await new Promise(r=>setTimeout(r,800*(k+1)));continue}throw e}}}return id}
+/* PDF: cada página vira uma tela (pdf.js carregado só quando precisa) */
+let pdfLib=null;
+function script(src){return new Promise((ok,err)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=err;document.head.appendChild(s)})}
+async function carregarPdf(){if(pdfLib)return pdfLib;const b='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';await script(b+'pdf.min.js');await script(b+'pdf.worker.min.js');pdfLib=window.pdfjsLib;pdfLib.GlobalWorkerOptions.workerSrc=b+'pdf.worker.min.js';return pdfLib}
+async function paginasPdf(file,aviso){const lib=await carregarPdf(),doc=await lib.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false}).promise,out=[];
+  for(let p=1;p<=Math.min(doc.numPages,150);p++){aviso('Lendo página '+p+' de '+doc.numPages+'…');const pg=await doc.getPage(p),v1=pg.getViewport({scale:1}),sc=Math.min(3,1920/Math.max(v1.width,v1.height)),v=pg.getViewport({scale:sc}),c=document.createElement('canvas');c.width=Math.round(v.width);c.height=Math.round(v.height);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);await pg.render({canvasContext:g,viewport:v}).promise;out.push(jpeg(c))}return out}
+const nomeSem=n=>n.replace(/\.[^.]+$/,'').replace(/[_]+/g,' ').slice(0,80);
+async function importar(lista){const fs=[...lista];if(!fs.length)return;const st=$('#rMsg'),av=t=>st.textContent=t;let ok=0,erros=[];
+  for(let i=0;i<fs.length;i++){const f=fs[i],nm=f.name||'arquivo',ext=(nm.split('.').pop()||'').toLowerCase(),pre=fs.length>1?'('+(i+1)+' de '+fs.length+') ':'';
+    try{
+      if(ext==='txt'||f.type==='text/plain'){let t=(await f.text()).replace(/\r/g,'');if(/\n-{3,}\n/.test(t))t=t.split(/\n-{3,}\n/).map(s=>s.trim()).join('\n\n');
+        roteiro.itens.push({id:novoId(),tipo:'texto',m:'Outro',titulo:nomeSem(nm),texto:t.trim(),imgs:[]})}
+      else if(ext==='pdf'||f.type==='application/pdf'){const pags=await paginasPdf(f,t=>av(pre+nm+': '+t)),ids=[];
+        for(let k=0;k<pags.length;k++){av(pre+'Enviando página '+(k+1)+' de '+pags.length+'…');ids.push(await guardarImg(pags[k]))}
+        if(ids.length)roteiro.itens.push({id:novoId(),tipo:'img',m:'Avisos',titulo:nomeSem(nm),texto:'',imgs:ids})}
+      else if(ext==='heic'||ext==='heif'){erros.push(nm+' (formato do iPhone: abra a foto e salve como JPG)');continue}
+      else if(ext==='ppt'||ext==='pptx'){erros.push(nm+' (no PowerPoint use Arquivo › Salvar como › PDF e envie o PDF)');continue}
+      else if(f.type.startsWith('image/')||['jpg','jpeg','png','webp','gif','bmp'].includes(ext)){av(pre+'Preparando '+nm+'…');const id=await guardarImg(await comprimir(f));
+        roteiro.itens.push({id:novoId(),tipo:'img',m:'Avisos',titulo:nomeSem(nm),texto:'',imgs:[id]})}
+      else{erros.push(nm+' (tipo não aceito)');continue}
+      ok++;renderEd()}
+    catch(e){erros.push(nm+(e&&e.code==='quota_exceeded'?' (espaço cheio: remova imagens antigas)':' (não consegui ler)'))}}
+  if(ok)marcar();st.textContent=(ok?ok+(ok>1?' arquivos adicionados. ':' arquivo adicionado. '):'')+(erros.length?'Não entrou: '+erros.join('; '):'');
+  const eds=document.querySelectorAll('.ed');if(ok&&eds.length)eds[eds.length-1].scrollIntoView({block:'center'})}
+
+/* ---------- ajuste automático da letra ---------- */
+function fit(el){const b=el.parentElement;if(!b)return;const cs=getComputedStyle(b);const H=b.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom),W=b.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);if(H<=0||W<=0)return;
+  let lo=6,hi=Math.max(12,H*.4);for(let k=0;k<14;k++){const m=(lo+hi)/2;el.style.fontSize=m+'px';if(el.scrollHeight<=H+1&&el.scrollWidth<=W+1)lo=m;else hi=m}el.style.fontSize=Math.floor(lo)+'px'}
+function fitAll(){document.querySelectorAll('section:not([hidden]) .tvtxt').forEach(el=>{if(el.offsetParent||el.id==='tvtxt')fit(el)})}
+
+/* ---------- celular: tempo real pelo Supabase ---------- */
+const EVS=['cmd','ola','est','rot','th'];
+async function conectarRT(h,pronto){if(!CEL_ON||!sala)return;
+  try{if(CFG.supabaseUrl==='mock'){const c=new BroadcastChannel('mock-rt-'+sala);c.onmessage=e=>{const f=h[e.data.ev];f&&f(e.data.p)};rt={send:(ev,p)=>c.postMessage({ev,p})};setTimeout(()=>{rtOk=true;renderStatus();pronto()},50);return}
+    if(!window.supabase)await script('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js');
+    const sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseKey,{auth:{persistSession:false},realtime:{params:{eventsPerSecond:20}}});
+    const ch=sb.channel('telao-'+sala,{config:{broadcast:{self:false}}});
+    EVS.forEach(ev=>ch.on('broadcast',{event:ev},m=>{const f=h[ev];f&&f(m.payload)}));
+    rt={send:(ev,p)=>{try{ch.send({type:'broadcast',event:ev,payload:p})}catch(e){}}};
+    ch.subscribe(st=>{const ok=st==='SUBSCRIBED';if(ok&&!rtOk){rtOk=true;pronto()}else if(!ok)rtOk=false;renderStatus()});
+  }catch(e){rtOk=false;renderStatus()}}
+function cmd(a,i){if(rt&&rtOk)rt.send('cmd',{a,i})}
+function pubEst(){if(HOST&&rt&&rtOk)rt.send('est',{...est})}
+function pubRot(){if(HOST&&rt&&rtOk)rt.send('rot',{nome:roteiro.nome,itens:roteiro.itens})}
+async function thumb(id){if(thumbs[id])return thumbs[id];const d=imgs[id]||await IDB.get('img:'+id);if(!d)return null;
+  return new Promise(ok=>{const im=new Image();im.onload=()=>{const k=Math.min(1,420/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);thumbs[id]=c.toDataURL('image/jpeg',.65);ok(thumbs[id])};im.onerror=()=>ok(null);im.src=d})}
+let thTimer=0;function pubThumbs(){clearTimeout(thTimer);thTimer=setTimeout(async()=>{const ids=[...new Set(slides.filter(x=>x.img).map(x=>x.img))];for(const id of ids){const t=await thumb(id);if(t&&rt&&rtOk)rt.send('th',{id,d:t});await new Promise(r=>setTimeout(r,80))}},300)}
+function pubTudo(){ultRot=JSON.stringify(roteiro);pubRot();pubEst();pubThumbs()}
+function avisarCel(){ultCel=Date.now();try{bc&&bc.postMessage({k:'cel',t:ultCel})}catch(e){};renderStatus()}
+function iniciarHost(){conectarRT({cmd:p=>{avisarCel();if(!p)return;const a=p.a;if(a==='av')avancar();else if(a==='vo')voltar();else if(a==='pr')preto();else if(a==='rf')refrao();else if(a==='ir'&&typeof p.i==='number')ir(p.i)},ola:()=>{avisarCel();pubTudo()}},pubTudo)}
+function iniciarCel(){conectarRT({est:p=>{ultEst=Date.now();if(p&&typeof p.idx==='number'){est.t=0;receber(p)}renderStatus()},
+  rot:p=>{ultEst=Date.now();roteiro=san(p);montar();render()},th:p=>{if(p&&typeof p.d==='string'&&p.d.startsWith('data:image/')){imgs[p.id]=p.d;render()}}},()=>rt.send('ola',{}));
+  setInterval(()=>{if(rt&&rtOk&&Date.now()-ultEst>15000)rt.send('ola',{});renderStatus()},8000)}
+function montarCelBox(){const b=$('#celBox');if(!b)return;if(!CEL_ON||MODO_CEL||!NO_CLAUDE){b.hidden=true;return}b.hidden=false;
+  const link=(CFG.site||'').replace(/\/?$/,'/')+'#cel-'+sala;$('#celCod').textContent=sala;$('#celLink').textContent=link;
+  const q=$('#celQR');if(!q.dataset.ok){q.dataset.ok=1;script('https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js').then(()=>{q.innerHTML='';new window.QRCode(q,{text:link,width:150,height:150,correctLevel:window.QRCode.CorrectLevel.M})}).catch(()=>{q.textContent='(sem internet para gerar o QR)'})}}
+
+/* ---------- telas ---------- */
+const vista=()=>{if(MODO_CEL)return'controle';const h=location.hash.slice(1);return['tv','controle','roteiro'].includes(h)?h:'inicio'};
+function mostrar(){const v=vista();document.querySelectorAll('body>section').forEach(s=>s.hidden=s.id!=='v-'+v);document.title=v==='tv'?'TV · Telão da Missa':'Telão da Missa';montar();if(v==='roteiro')renderEd();render();if(v==='tv')acordarTV()}
+function prev(s,pr){if(pr)return'<div class="vazio">Tela preta</div>';if(!s)return'<div class="vazio">—</div>';
+  if(s.img){const d=imgs[s.img];if(!d){pegarImg(s.img);return'<div class="vazio">carregando imagem…</div>'}return'<img src="'+esc(d)+'" alt="">'}
+  return'<div class="tvtxt">'+esc(s.texto)+'</div>'}
+function render(){if(slides.length&&est.idx>=slides.length)est.idx=slides.length-1;const v=vista();
+  for(let k=0;k<3;k++){const x=slides[est.idx+k];if(x&&x.img&&!imgs[x.img])pegarImg(x.img)}
+  if(v==='tv')renderTV();if(v==='controle')renderCtrl();renderStatus()}
+function renderTV(){const s=slides[est.idx],t=$('#tvtxt'),im=$('#tvimg');t.textContent='';im.style.display='none';t.style.display='none';
+  $('#tvbox').classList.toggle('cheia',!!(s&&s.img&&!est.preto));if(est.preto||!s)return;if(s.img){const d=imgs[s.img];if(d){im.src=d;im.style.display='block'}else pegarImg(s.img);return}
+  t.textContent=s.texto;t.style.display='block';fit(t)}
+function renderCtrl(){const s=slides[est.idx],vazio=!slides.length;$('#cVazio').hidden=!vazio;
+  $('#cNa').innerHTML=prev(s,est.preto);
+  const vv=slides[est.volta],np=(s&&s.refrao&&vv&&vv.item===s.item)?est.volta:est.idx+1;$('#cProx').innerHTML=prev(slides[np],false);
+  const it=s&&roteiro.itens[s.item],tot=s?slides.filter(x=>x.item===s.item).length:0;
+  $('#cOnde').innerHTML=it?'<b>'+esc(it.m)+'</b> · '+esc(it.titulo||'sem título')+' — tela '+(s.n+1)+' de '+tot:'';
+  $('#bVoltar').disabled=vazio||est.idx<=0;$('#bAvancar').disabled=vazio||np>=slides.length;
+  $('#bRefrao').disabled=!s||!slides.some(x=>x.item===s.item&&x.refrao);
+  const bp=$('#bPreto');bp.classList.toggle('on',est.preto);bp.textContent=est.preto?'■ Tela preta: LIGADA':'■ Tela preta';
+  $('#cMom').innerHTML=roteiro.itens.map((x,i)=>{const p=slides.findIndex(y=>y.item===i);return p<0?'':'<button data-p="'+p+'" class="'+(s&&s.item===i?'atual':'')+'"><small>'+esc(x.m)+'</small><span>'+esc(x.titulo||'sem título')+'</span></button>'}).join('');
+  $('#cNum').textContent=s?'tela '+(est.idx+1)+' de '+slides.length:'';$('#cNumP').textContent=slides[np]?'· tela '+(np+1):'';
+  let dep='';for(let k=1;k<=3;k++){const q=np+k,x=slides[q];dep+='<div><div class="mini">'+prev(x,false)+'</div><div class="cap">'+(x?'tela '+(q+1)+(x.item!==(slides[np]||{}).item?' · '+esc(roteiro.itens[x.item].titulo||roteiro.itens[x.item].m):''):'fim')+'</div></div>'}$('#cDepois').innerHTML=dep;
+  $('#cLista').innerHTML=roteiro.itens.map((x,i)=>{const ss=[];slides.forEach((y,q)=>{if(y.item===i)ss.push(q)});if(!ss.length)return'';
+    return'<div class="grp"><button data-p="'+ss[0]+'"><small>'+esc(x.m)+'</small>'+esc(x.titulo||'sem título')+'</button><div class="sl">'+ss.map(q=>{const y=slides[q];
+      return'<button data-p="'+q+'" class="'+(q===est.idx?'atual':q===np?'px':'')+'"><span class="n">'+(q+1)+'</span>'+(y.refrao?'<span class="r">REFRÃO</span>':'')+(y.img?(imgs[y.img]?'<img src="'+esc(imgs[y.img])+'" alt="Imagem '+(y.n+1)+'">':'Imagem '+(y.n+1)):esc(y.texto.split('\n').slice(0,3).join('\n')))+'</button>'}).join('')+'</div></div>'}).join('')||'<p class="dica">Nenhuma tela ainda.</p>';
+  const L=$('#cLista'),at=L.querySelector('.atual');if(at){const top=at.offsetTop-L.clientHeight/3;L.scrollTop=Math.max(0,top)}
+  requestAnimationFrame(fitAll);
+  const cm=$('#cMom'),a=cm.querySelector('.atual');if(a)cm.scrollLeft=Math.max(0,a.offsetLeft-cm.offsetLeft-20)}
+function renderStatus(){let cls='',txt;if(MODO_CEL){const ok=rtOk&&Date.now()-ultEst<30000;cls=ok?'on':'mal';txt=!sala?'Digite o código da TV':ok?'Conectado à TV · código '+sala:'Procurando a TV… (a janela da TV precisa estar aberta no PC)'}
+  else if(!db&&NO_CLAUDE){cls='on';txt='Funcionando neste computador'+(CEL_ON?(Date.now()-ultCel<60000?' · celular conectado':''):'')}else if(!db){txt='Só neste aparelho (sem conexão com a nuvem)'}else if(dbOk===false){cls='mal';txt='Sem conexão: usando a última versão'}else if(dbOk){cls='on';txt='Sincronizado'+(telas>1?' · '+telas+' telas abertas':'')}else txt='Conectando…';
+  document.querySelectorAll('.dot').forEach(d=>d.className='dot '+cls);document.querySelectorAll('.stxt').forEach(e=>e.textContent=txt)}
+
+/* ---------- editor do roteiro ---------- */
+function contar(it){const b=blocos(it.texto),r=b.some(x=>/^(refr[aã]o|r)\s*[:.\-]/i.test(x));return b.length?b.length+(b.length>1?' telas':' tela')+(r?' · com refrão':''):'vazio'}
+function edHTML(it,i){const ops=(MOM.includes(it.m)?MOM:[it.m,...MOM]).map(m=>'<option'+(m===it.m?' selected':'')+'>'+esc(m)+'</option>').join('');
+  return'<div class="ed" data-i="'+i+'"><div class="edtop"><span class="num">'+(i+1)+'</span><select data-f="m" aria-label="Momento">'+ops+'</select><input data-f="titulo" value="'+esc(it.titulo)+'" placeholder="Título (ex.: Canto de entrada)" aria-label="Título"><span class="acts"><button data-a="up" aria-label="Subir">↑</button><button data-a="down" aria-label="Descer">↓</button><button data-a="del" aria-label="Remover">✕</button></span></div>'+
+  (it.tipo==='img'?'<div class="edimg">'+(imgs[it.imgs[0]]?'<img src="'+esc(imgs[it.imgs[0]])+'" alt="">':'imagem salva')+(it.imgs.length>1?'<b>'+it.imgs.length+' telas</b>':'')+'</div>':'<textarea data-f="texto" aria-label="Texto" placeholder="Cole aqui a letra. Deixe uma linha em branco entre as estrofes.&#10;&#10;R: o refrão começa assim">'+esc(it.texto)+'</textarea><div class="conta">'+contar(it)+'</div>')+'</div>'}
+function renderEd(){$('#rNome').value=roteiro.nome;$('#rLista').innerHTML=roteiro.itens.length?roteiro.itens.map(edHTML).join(''):'<div class="aviso">Nenhum item ainda. Comece com <b>+ Canto ou texto</b> ou pegue um canto da biblioteca.</div>';roteiro.itens.forEach(it=>it.imgs[0]&&!imgs[it.imgs[0]]&&pegarImg(it.imgs[0]))}
+function marcar(){dirty=true;$('#rSalvo').textContent='Salvando…';clearTimeout(tSalvar);tSalvar=setTimeout(salvar,900)}
+function salvar(){montar();LS.set('telao_rot',roteiro);try{bc&&bc.postMessage({k:'rot',v:roteiro})}catch(e){}render();
+  const L=bib.lista.slice();let mud=false;
+  roteiro.itens.forEach(it=>{if(it.tipo==='img'||!it.titulo.trim()||!it.texto.trim()||/\(exemplo\)/i.test(it.titulo))return;const k=it.titulo.trim().toLowerCase(),j=L.findIndex(x=>x.titulo.trim().toLowerCase()===k),n={titulo:it.titulo.trim(),m:it.m,texto:it.texto};
+    if(j<0){L.push(n);mud=true}else if(L[j].texto!==n.texto||L[j].m!==n.m){L[j]=n;mud=true}});
+  if(mud){while(JSON.stringify(L).length>240000)L.shift();bib={lista:L};LS.set('telao_bib',bib);fila('bib',()=>db.doc('biblioteca/cantos').set({lista:bib.lista}))}
+  if(!db){dirty=false;$('#rSalvo').textContent='Salvo neste aparelho';return}
+  const copia=JSON.parse(JSON.stringify(roteiro));fila('rot',async()=>{await db.doc('roteiro/missa').set(copia);if(!filas.rot.next){dirty=false;$('#rSalvo').textContent='Salvo ✓'}})}
+function renderBib(){const q=$('#bibBusca').value.trim().toLowerCase(),L=bib.lista.map((x,i)=>({...x,i})).filter(x=>!q||(x.titulo+' '+x.texto).toLowerCase().includes(q)).sort((a,b)=>a.titulo.localeCompare(b.titulo,'pt'));
+  $('#bibLista').innerHTML=L.length?L.map(x=>'<button data-k="'+x.i+'"><b>'+esc(x.titulo)+'</b><small>'+esc(x.m)+' · '+esc(blocos(x.texto)[0].split('\n')[0])+'</small></button>').join(''):'<p class="dica">'+(bib.lista.length?'Nada encontrado.':'A biblioteca ainda está vazia. Cada canto que você digitar no roteiro fica guardado aqui automaticamente.')+'</p>'}
+
+/* ---------- eventos ---------- */
+window.addEventListener('hashchange',mostrar);
+document.querySelectorAll('.bAjuda').forEach(b=>b.onclick=()=>{$('#ajuda').hidden=false;$('#ajFechar').focus()});
+$('#ajFechar').onclick=()=>{$('#ajuda').hidden=true};$('#ajuda').onclick=e=>{if(e.target.id==='ajuda')$('#ajuda').hidden=true};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#ajuda').hidden)$('#ajuda').hidden=true});
+if(NO_CLAUDE&&!MODO_CEL)$('#abrirBox').hidden=false;
+montarCelBox();
+if(MODO_CEL){document.body.classList.add('cel');const t=$('#celTop');t.hidden=false;$('#celInfo').textContent=sala?'Código '+sala+' · ':'';
+  const tr=document.createElement('button');tr.type='button';tr.textContent='Trocar código';tr.onclick=()=>{$('#celForm').hidden=false;$('#celInp').focus()};if(sala)t.insertBefore(tr,$('#celForm'));else $('#celForm').hidden=false;
+  $('#celForm').onsubmit=e=>{e.preventDefault();const c=$('#celInp').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length<4)return;LS.set('telao_sala_cel',c);location.hash='cel-'+c;location.reload()};
+  if(sala)iniciarCel()}
+if(HOST)iniciarHost();
+window.addEventListener('hashchange',()=>{if(MODO_CEL!==/^#?cel/i.test(location.hash))location.reload()});
+$('#bAbrirTV').onclick=async()=>{const url=location.href.split('#')[0]+'#tv',m=$('#abrirMsg');let feat='popup,width=1024,height=600',naTV=false;
+  try{if('getScreenDetails' in window){const sd=await window.getScreenDetails();const o=sd.screens.find(x=>x!==sd.currentScreen)||sd.screens.find(x=>!x.isPrimary);if(o){feat='popup,left='+o.availLeft+',top='+o.availTop+',width='+o.availWidth+',height='+o.availHeight;naTV=true}}}catch(e){}
+  const w=window.open(url,'telao_tv',feat);
+  if(!w){m.textContent='O Chrome segurou a janela. Clique de novo no botão. Se aparecer um aviso de pop-up na barra de endereço, escolha "Sempre permitir".';return}
+  m.textContent=naTV?'Pronto! A janela foi para a TV. Aperte F11 agora para a tela cheia e depois clique aqui no controle.':'Janela aberta. Se ela não estiver na TV, aperte Windows + Shift + seta para a direita. Depois aperte F11 e clique aqui no controle.'};
+$('#bAvancar').onclick=avancar;$('#bVoltar').onclick=voltar;$('#bPreto').onclick=preto;$('#bRefrao').onclick=refrao;
+$('#cMom').onclick=e=>{const b=e.target.closest('[data-p]');if(b)ir(+b.dataset.p)};
+$('#cLista').onclick=e=>{const b=e.target.closest('[data-p]');if(b)ir(+b.dataset.p)};
+document.addEventListener('keydown',e=>{const v=vista();if(v!=='tv'&&v!=='controle')return;if(!$('#ajuda').hidden)return;const t=e.target,k=e.key;if(t.closest&&t.closest('input,textarea,select'))return;if(t.tagName==='BUTTON'&&(k==='Enter'||k===' '))return;
+  if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(k)){e.preventDefault();avancar()}else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(k)){e.preventDefault();voltar()}
+  else if(k==='b'||k==='B'||k==='.'){e.preventDefault();preto()}else if(k==='r'||k==='R')refrao()});
+let tIdle=0;function acordarTV(){$('#v-tv').classList.remove('idle');clearTimeout(tIdle);tIdle=setTimeout(()=>$('#v-tv').classList.add('idle'),3000)}
+$('#v-tv').addEventListener('mousemove',acordarTV);$('#v-tv').addEventListener('click',acordarTV);
+const ro=new ResizeObserver(()=>{if(vista()==='tv')renderTV();else fitAll()});ro.observe($('#tvbox'));window.addEventListener('resize',()=>requestAnimationFrame(fitAll));
+$('#rNome').oninput=e=>{roteiro.nome=e.target.value;marcar()};
+$('#rLista').addEventListener('input',e=>{const f=e.target.dataset.f,ed=e.target.closest('.ed');if(!f||!ed)return;const it=roteiro.itens[+ed.dataset.i];it[f]=e.target.value;if(f==='texto')ed.querySelector('.conta').textContent=contar(it);marcar()});
+$('#rLista').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const i=+b.closest('.ed').dataset.i,L=roteiro.itens,a=b.dataset.a;
+  if(a==='del'){removido={it:L[i],i};L.splice(i,1);renderEd();marcar();$('#rSalvo').innerHTML='Item removido. <button id="desfazer">Desfazer</button>';return}
+  const j=a==='up'?i-1:i+1;if(j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]];renderEd();marcar();const n=$('#rLista').children[j];n&&n.querySelector('[data-a="'+a+'"]').focus()});
+$('#rSalvo').addEventListener('click',e=>{if(e.target.id==='desfazer'&&removido){roteiro.itens.splice(removido.i,0,removido.it);removido=null;renderEd();marcar()}});
+$('#aTexto').onclick=()=>{const ult=roteiro.itens[roteiro.itens.length-1],k=ult?MOM.indexOf(ult.m):0;roteiro.itens.push({id:novoId(),tipo:'texto',m:MOM[Math.min(MOM.length-2,k+1)]||'Entrada',titulo:'',texto:'',imgs:[]});renderEd();marcar();const eds=document.querySelectorAll('.ed');eds[eds.length-1].querySelector('input').focus()};
+$('#aImg').onchange=e=>{const f=[...e.target.files];e.target.value='';importar(f)};
+let arrasto=0;const vr=$('#v-roteiro');
+vr.addEventListener('dragenter',e=>{if(e.dataTransfer&&[...e.dataTransfer.types].includes('Files')){arrasto++;$('#solte').hidden=false}});
+vr.addEventListener('dragleave',()=>{if(--arrasto<=0){arrasto=0;$('#solte').hidden=true}});
+vr.addEventListener('dragover',e=>{if(e.dataTransfer&&[...e.dataTransfer.types].includes('Files'))e.preventDefault()});
+vr.addEventListener('drop',e=>{if(!e.dataTransfer||!e.dataTransfer.files.length)return;e.preventDefault();arrasto=0;$('#solte').hidden=true;importar(e.dataTransfer.files)});
+$('#aBib').onclick=()=>{$('#bibModal').hidden=false;$('#bibBusca').value='';renderBib();$('#bibBusca').focus()};
+$('#bibFechar').onclick=()=>{$('#bibModal').hidden=true};$('#bibModal').onclick=e=>{if(e.target.id==='bibModal')$('#bibModal').hidden=true};
+$('#bibBusca').oninput=renderBib;
+$('#bibLista').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const x=bib.lista[+b.dataset.k];roteiro.itens.push({id:novoId(),tipo:'texto',m:x.m,titulo:x.titulo,texto:x.texto,imgs:[]});$('#bibModal').hidden=true;renderEd();marcar()};
+let tLimpar=0;$('#rLimpar').onclick=e=>{const b=e.currentTarget;if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Toque de novo para confirmar';clearTimeout(tLimpar);tLimpar=setTimeout(()=>{delete b.dataset.ok;b.textContent='Começar roteiro novo'},4000);return}
+  delete b.dataset.ok;b.textContent='Começar roteiro novo';roteiro={nome:'',itens:[]};est={idx:0,preto:false,volta:null,t:est.t};renderEd();marcar();setEst({idx:0,preto:false,volta:null})};
+window.addEventListener('storage',e=>{if(MODO_CEL)return;try{if(e.key==='telao_est'&&e.newValue)receber(JSON.parse(e.newValue));else if(e.key==='telao_rot'&&e.newValue&&!dirty){roteiro=san(JSON.parse(e.newValue));montar();render();if(vista()==='roteiro')renderEd()}}catch(_){}});
+if(bc)bc.onmessage=e=>{const m=e.data||{};if(m.k==='est')receber(m.v);else if(m.k==='rot'&&!dirty){roteiro=san(m.v);montar();render();if(vista()==='roteiro')renderEd()}else if(m.k==='cel'){ultCel=m.t;renderStatus()}else if(m.k==='img'&&typeof m.d==='string'&&m.d.startsWith('data:image/')){imgs[m.id]=m.d;render()}};
+
+/* ---------- início: dados locais, depois nuvem ---------- */
+const lr=MODO_CEL?null:LS.get('telao_rot');if(lr)roteiro=san(lr);const lb=LS.get('telao_bib');if(lb&&Array.isArray(lb.lista))bib={lista:lb.lista};const le=MODO_CEL?null:LS.get('telao_est');if(le)receber(le);
+montar();mostrar();try{document.fonts.ready.then(()=>{fitAll();if(vista()==='tv')renderTV()})}catch(e){}
+const C=window.claude;
+if(C&&C.use&&!MODO_CEL){
+  C.use('db').then(d=>{db=d;renderStatus();if(!db)return;const tm=setTimeout(()=>{if(!dbOk){dbOk=false;renderStatus()}},10000);
+    const ok=s=>{if(s&&s.metadata&&!s.metadata.fromCache){dbOk=true;clearTimeout(tm);renderStatus()}},er=()=>{clearTimeout(tm);dbOk=false;renderStatus()};
+    db.doc('live/estado').onSnapshot(s=>{ok(s);if(s.exists)receber(s.data())},er);
+    db.doc('roteiro/missa').onSnapshot(s=>{ok(s);if(!s.exists||dirty)return;const n=san(s.data());if(JSON.stringify(n)===JSON.stringify(roteiro))return;roteiro=n;LS.set('telao_rot',roteiro);montar();render();
+      if(vista()==='roteiro'&&!(document.activeElement&&document.activeElement.closest('#rLista')))renderEd()},er);
+    db.doc('biblioteca/cantos').onSnapshot(s=>{ok(s);if(!s.exists)return;const l=s.data().lista;if(Array.isArray(l)){bib={lista:l.filter(x=>x&&typeof x.titulo==='string'&&typeof x.texto==='string').map(x=>({titulo:x.titulo.slice(0,200),m:String(x.m||'Outro').slice(0,40),texto:x.texto.slice(0,20000)}))};LS.set('telao_bib',bib);if(!$('#bibModal').hidden)renderBib()}},er);
+  }).catch(()=>{});
+  C.use('room').then(r=>{room=r;if(!room)return;room.on('nav',m=>{if(!m.sameTab)receber(m.data)},()=>{});
+    room.onPeers(ch=>{telas=ch.peers.length;renderStatus()},()=>{})}).catch(()=>{});
+}
+}
+</script>
+</body>
+</html>
